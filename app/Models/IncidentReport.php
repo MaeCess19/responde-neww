@@ -9,26 +9,26 @@ class IncidentReport extends Model
 {
     use HasFactory;
 
-    // Use the "incidents" table
     protected $table = 'incidents';
 
-    // Allow mass assignment for these columns
     protected $fillable = [
-    'reference_code',
-    'title',
-    'description',
-    'incident_type',
-    'location',
-    'status',
-    'user_id',
-];
+        'reference_code',
+        'title',
+        'description',
+        'incident_type',
+        'location',
+        'status',
+        'user_id',
+        'landmark_photos',
+        'proof_photos',
+    ];
+
+    // ✅ Enable timestamps
+    public $timestamps = true;
 
     // Relationship: each report belongs to a user
     public function user()
     {
         return $this->belongsTo(User::class);
     }
-
-    // Disable timestamps if your table already has date_reported
-    public $timestamps = false;
 }

@@ -58,19 +58,6 @@
     }
 </style>
 
-<div class="navbar">
-    <a href="{{ route('dashboard') }}">Dashboard</a>
-    <a href="{{ route('incident.create') }}">Report Incident</a>
-    <a href="{{ route('myreports') }}">My Reports</a>
-    <a href="{{ route('logout') }}"
-       onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-       Logout
-    </a>
-    <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
-        @csrf
-    </form>
-</div>
-
 <h1>MDRRMO GONZAGA</h1>
 <h2>Emergency Incident Reporting System - Dashboard</h2>
 

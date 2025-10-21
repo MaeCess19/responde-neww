@@ -9,7 +9,19 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Responder\ResponderUserController;
 use App\Http\Controllers\RegularUserController;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\AboutController;
+
+/*
+|--------------------------------------------------------------------------
+| Export & My Reports (User-Specific)
+|--------------------------------------------------------------------------
+*/
+
+// Export My Reports (Excel)
+Route::get('/myreports/export', [IncidentReportController::class, 'exportExcel'])->name('myreports.export');
+
+// My Reports page
+Route::get('/myreports', [IncidentReportController::class, 'myReports'])->name('myreports');
 
 /*
 |--------------------------------------------------------------------------
@@ -27,25 +39,16 @@ Route::get('/auth-test', function () {
     return view('auth.test');
 })->name('auth.test');
 
-// Debug route to check users
+// Debug routes (optional)
 Route::get('/debug-users', function () {
     $users = \App\Models\User::all(['name', 'username', 'email', 'role']);
     return response()->json($users);
 });
+Route::get('/debug-role', fn() => view('debug-role'));
 
-// Debug role page
-Route::get('/debug-role', function () {
-    return view('debug-role');
-});
-
-// Login page + process
-// Login page + process
+// Login & Register
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
-
-
-
-// ✅ Register page + process
 Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
 Route::post('/register', [RegisterController::class, 'register'])->name('register.submit');
 
@@ -55,27 +58,30 @@ Route::post('/register', [RegisterController::class, 'register'])->name('registe
 |--------------------------------------------------------------------------
 */
 
-// ✅ User routes
+// ✅ Regular User Routes
 Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-// Incident report
+    // Incident Report (create + store)
     Route::get('/report', [IncidentReportController::class, 'create'])->name('incident.create');
     Route::post('/report', [IncidentReportController::class, 'store'])->name('incident.store');
 
-// My reports
-    Route::get('/myreports', [ReportController::class, 'myReports'])->name('myreports');
+    // ✅ Added alternate POST route for form with action="{{ route('report.store') }}"
+    Route::post('/report/store', [IncidentReportController::class, 'store'])->name('report.store');
 
-// User selection
+    // My Reports
+    Route::get('/myreports', [IncidentReportController::class, 'myReports'])->name('myreports');
+
+    // User selection
     Route::get('/user-selection', [RegularUserController::class, 'index'])->name('user-selection');
     Route::get('/user-reports/{userId}', [RegularUserController::class, 'userReports'])->name('user-reports');
 });
 
-// ✅ Admin-only routes
+// ✅ Admin Routes
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/dashboard', [DashboardController::class, 'admin'])->name('admin.dashboard');
     Route::get('/admin/reports', [IncidentReportController::class, 'index'])->name('admin.reports');
-    
+
     // User Management
     Route::get('/admin/user-management', [UserManagementController::class, 'index'])->name('admin.user-management');
     Route::post('/admin/users', [UserManagementController::class, 'store'])->name('admin.users.store');
@@ -84,11 +90,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::delete('/admin/users/{id}', [UserManagementController::class, 'destroy'])->name('admin.users.destroy');
 });
 
-// ✅ Responder-only routes
+// ✅ Responder Routes
 Route::middleware(['auth', 'role:responder'])->group(function () {
     Route::get('/responder/dashboard', [DashboardController::class, 'responder'])->name('responder.dashboard');
-    
-    // User Selection
     Route::get('/responder/user-selection', [ResponderUserController::class, 'index'])->name('responder.user-selection');
     Route::get('/responder/user-reports/{userId}', [ResponderUserController::class, 'userReports'])->name('responder.user-reports');
     Route::get('/responder/assign-incident/{userId}', [ResponderUserController::class, 'assignIncident'])->name('responder.assign-incident');
@@ -96,7 +100,34 @@ Route::middleware(['auth', 'role:responder'])->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Logout
+| About Page & Logout
 |--------------------------------------------------------------------------
 */
+
+Route::get('/about', [AboutController::class, 'index'])->name('about');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+// Add to web.php temporarily
+Route::get('/debug-reports', function() {
+    $allReports = \App\Models\IncidentReport::all();
+    $userReports = \App\Models\IncidentReport::where('user_id', auth()->id())->get();
+    
+    return response()->json([
+        'all_reports_count' => $allReports->count(),
+        'user_reports_count' => $userReports->count(),
+        'current_user_id' => auth()->id(),
+        'all_reports' => $allReports,
+        'user_reports' => $userReports
+    ]);
+})->middleware('auth');
+
+Route::get('/debug-reports', function() {
+    return response()->json([
+        'logged_in' => auth()->check(),
+        'user_id' => auth()->id(),
+        'user_email' => auth()->user()->email ?? 'not logged in',
+        'total_reports_in_db' => \App\Models\IncidentReport::count(),
+        'user_reports_count' => \App\Models\IncidentReport::where('user_id', auth()->id())->count(),
+        'all_reports' => \App\Models\IncidentReport::all(),
+        'user_reports' => \App\Models\IncidentReport::where('user_id', auth()->id())->get(),
+    ]);
+})->middleware('auth');

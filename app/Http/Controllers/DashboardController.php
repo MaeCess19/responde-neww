@@ -14,10 +14,19 @@ class DashboardController extends Controller
     {
         // Show only reports made by the logged-in user
         $reports = IncidentReport::where('user_id', auth()->id())
-            ->orderBy('date_reported', 'desc')
+            ->orderBy('created_at', 'desc')
             ->get();
 
         return view('dashboard', compact('reports'));
+
+        try {
+            
+       $reports = IncidentReport::where('user_id', auth()->id())
+           ->orderBy('created_at', 'desc')
+           ->get();
+   } catch (\Exception $e) {
+       dd($e->getMessage());
+   }
     }
 
     /**
@@ -26,7 +35,7 @@ class DashboardController extends Controller
     public function admin()
     {
         // Admin can see all reports
-        $reports = IncidentReport::orderBy('date_reported', 'desc')->get();
+        $reports = IncidentReport::orderBy('created_at', 'desc')->get();
 
         return view('admin.dashboard', compact('reports'));
     }
@@ -38,7 +47,6 @@ class DashboardController extends Controller
     {
         // Responder will later see only assigned incidents
         $reports = IncidentReport::orderBy('created_at', 'desc')->get();
-
 
         return view('responders.dashboard', compact('reports'));
     }

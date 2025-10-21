@@ -38,7 +38,8 @@
         </script>
     @endif
 
-    <form method="POST" action="{{ route('incident.store') }}" enctype="multipart/form-data" id="reportForm">
+    <form method="POST" action="{{ route('report.store') }}" enctype="multipart/form-data" id="reportForm">
+
         @csrf
         
         <label>Select Location Method:</label><br>

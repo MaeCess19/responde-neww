@@ -15,7 +15,45 @@
     {{-- Navbar --}}
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
-            <a class="navbar-brand" href="/">Incident Reporting</a>
+            <a class="navbar-brand" href="{{ route('dashboard') }}">Incident Reporting</a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    {{-- Dashboard --}}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('dashboard') }}">Dashboard</a>
+                    </li>
+
+                    {{-- Report --}}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('incident.create') }}">Report</a>
+                    </li>
+
+                    {{-- My Reports --}}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('myreports') }}">My Reports</a>
+                    </li>
+
+                    {{-- About --}}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('about') }}">About</a>
+                    </li>
+
+                    {{-- Logout --}}
+                    <li class="nav-item">
+                        <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+                            @csrf
+                            <button type="submit" class="btn btn-link nav-link" style="color: #fff; text-decoration: none;">
+                                Logout
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
         </div>
     </nav>
 
